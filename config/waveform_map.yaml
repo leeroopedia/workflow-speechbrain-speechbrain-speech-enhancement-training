@@ -1,0 +1,60 @@
+# #################################
+# Waveform Mapping Speech Enhancement
+#
+# Direct time-domain enhancement: a fully convolutional network
+# maps noisy waveforms to clean waveforms without spectral
+# decomposition.
+# #################################
+
+# Seed for reproducibility
+seed: 4234
+__set_seed: !apply:speechbrain.utils.seed_everything [!ref <seed>]
+
+# Data paths
+data_folder: !PLACEHOLDER  # e.g., /path/to/noisy-vctk-16k
+output_folder: !ref ./results/waveform_map/<seed>
+save_folder: !ref <output_folder>/save
+train_log: !ref <output_folder>/train_log.txt
+enhanced_folder: !ref <output_folder>/enhanced_wavs
+
+# Logging
+use_tensorboard: True
+tensorboard_logs: !ref <output_folder>/logs/
+
+# Audio parameters
+Sample_rate: 16000
+
+# Data manifest files
+train_annotation: !ref <output_folder>/train.json
+valid_annotation: !ref <output_folder>/valid.json
+test_annotation: !ref <output_folder>/test.json
+skip_prep: False
+
+# Training parameters
+number_of_epochs: 50
+N_batch: 8
+lr: 0.0001
+sorting: ascending
+dataloader_options:
+    batch_size: !ref <N_batch>
+
+epoch_counter: !new:speechbrain.utils.epoch_loop.EpochCounter
+    limit: !ref <number_of_epochs>
+
+modules:
+    model: !ref <models[model]>
+
+opt_class: !name:torch.optim.Adam
+    lr: !ref <lr>
+
+checkpointer: !new:speechbrain.utils.checkpoints.Checkpointer
+    checkpoints_dir: !ref <save_folder>
+    recoverables:
+        model: !ref <models[model]>
+        counter: !ref <epoch_counter>
+
+# Loss function
+compute_cost: !name:speechbrain.nnet.losses.mse_loss
+
+train_logger: !new:speechbrain.utils.train_logger.FileTrainLogger
+    save_file: !ref <train_log>

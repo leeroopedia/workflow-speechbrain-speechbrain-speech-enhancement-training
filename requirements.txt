@@ -1,0 +1,9 @@
+speechbrain>=1.0.0
+torch>=1.13.0
+torchaudio>=0.13.0
+hyperpyyaml>=1.2.0
+pesq>=0.0.4
+pystoi>=0.3.3
+numpy>=1.21.0
+scipy>=1.7.0
+tensorboard>=2.11.0
